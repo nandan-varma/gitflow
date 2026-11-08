@@ -59,7 +59,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Developer ID Application signing + notarization, reused team-wide
-      # across repos (see ~/dev/APPLE.md). Runs before tauri-action so the
+      # across repos (see `helpers sign guide ci`). Runs before tauri-action so the
       # keychain + API key file are in place when tauri-bundler codesigns
       # and notarizes the .app/.dmg.
       - name: Import Apple Developer ID certificate
