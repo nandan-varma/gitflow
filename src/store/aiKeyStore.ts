@@ -30,7 +30,7 @@ export function extractLegacyApiKey(rawSettingsJson: string | null): string | nu
  * field. Pure JSON logic, split out from the localStorage I/O below so it's
  * testable without a DOM environment.
  */
-export function scrubLegacyApiKey(rawSettingsJson: string): string {
+export function scrubLegacySettings(rawSettingsJson: string): string {
   const parsed = JSON.parse(rawSettingsJson) as Record<string, unknown>;
   delete parsed.aiApiKey;
   return JSON.stringify(parsed);
@@ -44,7 +44,7 @@ export function scrubLegacyApiKey(rawSettingsJson: string): string {
 function takeLegacyApiKey(): string | null {
   const raw = localStorage.getItem(LEGACY_SETTINGS_KEY);
   const legacy = extractLegacyApiKey(raw);
-  if (legacy && raw) localStorage.setItem(LEGACY_SETTINGS_KEY, scrubLegacyApiKey(raw));
+  if (legacy && raw) localStorage.setItem(LEGACY_SETTINGS_KEY, scrubLegacySettings(raw));
   return legacy;
 }
 

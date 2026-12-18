@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { extractLegacyApiKey, scrubLegacyApiKey } from "./aiKeyStore";
+import { extractLegacyApiKey, scrubLegacySettings } from "./aiKeyStore";
 
 describe("extractLegacyApiKey", () => {
   it("returns null for missing settings blob", () => {
@@ -26,10 +26,10 @@ describe("extractLegacyApiKey", () => {
   });
 });
 
-describe("scrubLegacyApiKey", () => {
+describe("scrubLegacySettings", () => {
   it("removes the key and keeps the other settings", () => {
     const blob = JSON.stringify({ theme: "dark", aiApiKey: "sk-secret", aiModel: "gpt-5" });
-    const scrubbed = JSON.parse(scrubLegacyApiKey(blob));
+    const scrubbed = JSON.parse(scrubLegacySettings(blob));
     expect(scrubbed).not.toHaveProperty("aiApiKey");
     expect(scrubbed.theme).toBe("dark");
     expect(scrubbed.aiModel).toBe("gpt-5");
