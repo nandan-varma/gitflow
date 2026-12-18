@@ -12,21 +12,28 @@ interface AiKeyStore {
 
 /**
  * Pulls a legacy plaintext `aiApiKey` out of a serialized settings blob (if
- * present) and returns the key alongside the blob with that field removed.
- * Pure JSON logic, split out from the localStorage I/O below so it's
+ * present). Pure JSON logic, split out from the localStorage I/O below so it's
  * testable without a DOM environment.
  */
-export function extractLegacyApiKey(rawSettingsJson: string | null): { legacy: string | null; scrubbedJson: string | null } {
-  if (!rawSettingsJson) return { legacy: null, scrubbedJson: null };
+export function extractLegacyApiKey(rawSettingsJson: string | null): string | null {
+  if (!rawSettingsJson) return null;
   try {
-    const parsed = JSON.parse(rawSettingsJson) as Record<string, unknown>;
-    const legacy = parsed.aiApiKey;
-    if (typeof legacy !== "string" || legacy === "") return { legacy: null, scrubbedJson: null };
-    delete parsed.aiApiKey;
-    return { legacy, scrubbedJson: JSON.stringify(parsed) };
+    const legacy = (JSON.parse(rawSettingsJson) as Record<string, unknown>).aiApiKey;
+    return typeof legacy === "string" && legacy !== "" ? legacy : null;
   } catch {
-    return { legacy: null, scrubbedJson: null };
+    return null;
   }
+}
+
+/**
+ * Rewrites a serialized settings blob without its legacy plaintext `aiApiKey`
+ * field. Pure JSON logic, split out from the localStorage I/O below so it's
+ * testable without a DOM environment.
+ */
+export function scrubLegacyApiKey(rawSettingsJson: string): string {
+  const parsed = JSON.parse(rawSettingsJson) as Record<string, unknown>;
+  delete parsed.aiApiKey;
+  return JSON.stringify(parsed);
 }
 
 /**
@@ -36,8 +43,8 @@ export function extractLegacyApiKey(rawSettingsJson: string | null): { legacy: s
  */
 function takeLegacyApiKey(): string | null {
   const raw = localStorage.getItem(LEGACY_SETTINGS_KEY);
-  const { legacy, scrubbedJson } = extractLegacyApiKey(raw);
-  if (legacy && scrubbedJson) localStorage.setItem(LEGACY_SETTINGS_KEY, scrubbedJson);
+  const legacy = extractLegacyApiKey(raw);
+  if (legacy && raw) localStorage.setItem(LEGACY_SETTINGS_KEY, scrubLegacyApiKey(raw));
   return legacy;
 }
 
